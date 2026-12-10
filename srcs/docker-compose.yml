@@ -46,7 +46,7 @@ services:
     restart: on-failure
     # Healthy once setup.sh has finished and exec'd PHP-FPM as PID 1.
     healthcheck:
-      test: ["CMD", "grep", "-q", "php-fpm", "/proc/1/cmdline"]
+      test: ["CMD", "grep", "-q", "php-fpm: master", "/proc/1/cmdline"]
       interval: 2s
       timeout: 3s
       retries: 60

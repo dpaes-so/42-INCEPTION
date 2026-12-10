@@ -93,11 +93,10 @@ docker compose -f srcs/docker-compose.yml up --build -d
 
 On first start (the healthchecks in `docker-compose.yml` keep this order):
 
-1. **mariadb** initialises `/var/lib/mysql` with `mariadb-install-db`, starts a
-   temporary server without network, creates the database and user and sets
-   the root password, stops the temporary server, writes the
-   `.inception_initialized` marker, then `exec`s `mariadbd`. It becomes
-   healthy when `mariadb-admin ping` answers.
+1. **mariadb** initialises `/var/lib/mysql` with `mariadb-install-db`, creates
+   the database and user and sets the root password with `mariadbd --bootstrap`
+   (no server is started for this), writes the `.inception_initialized` marker,
+   then `exec`s `mariadbd`. It becomes healthy when `mariadb-admin ping` answers.
 2. **wordpress** starts once mariadb is healthy (its script still waits up to
    60 s for a database connection, as a safety net), then uses WP-CLI to download
    WordPress, create `wp-config.php`, install the site (admin user) and create the
@@ -136,6 +135,50 @@ docker volume inspect inception_mariadb_data   # Options.device = /home/$USER/da
 
 `fclean` needs `sudo` because the data files belong to container users
 (`mysql`, `www-data`), not to you.
+
+## Changing a service's port
+
+Each port is written in a few files. Change them, then run `make`: it rebuilds
+the changed images and recreates their containers, and the site data is kept.
+To go back, undo the same edits and run the same steps again with the old port.
+
+### PHP-FPM (WordPress), e.g. 9000 → 9001
+
+1. `srcs/requirements/wordpress/conf/www.conf`: `listen = 0.0.0.0:9001`
+2. `srcs/requirements/nginx/conf/nginx.conf`: `fastcgi_pass wordpress:9001;`
+3. `srcs/requirements/wordpress/Dockerfile`: `EXPOSE 9001`
+4. `make`
+
+### MariaDB, e.g. 3306 → 3307
+
+1. `srcs/requirements/mariadb/conf/99-inception.cnf`: `port = 3307`
+2. `srcs/requirements/mariadb/Dockerfile`: `EXPOSE 3307`
+3. `srcs/requirements/wordpress/tools/setup.sh`: `--dbhost=mariadb:3307`, and
+   add `-P 3307` to the wait check (`mariadb ... -h mariadb -P 3307 ...`)
+4. `wp-config.php` was written at install with the old port and lives in the
+   volume, so update it:
+   ```bash
+   docker compose -f srcs/docker-compose.yml run --rm --no-deps --entrypoint wp wordpress config set DB_HOST mariadb:3307 --allow-root
+   ```
+5. `make`
+
+### NGINX, e.g. 443 → 8443
+
+1. `srcs/requirements/nginx/conf/nginx.conf`: `listen 8443 ssl;`
+2. `srcs/docker-compose.yml`: `ports: - "8443:8443"`
+3. `srcs/requirements/nginx/Dockerfile`: `EXPOSE 8443`
+4. `make`
+5. WordPress stores its address in the database, so give it the new port:
+   ```bash
+   docker exec wordpress wp option update home https://dpaes-so.42.fr:8443 --allow-root
+   docker exec wordpress wp option update siteurl https://dpaes-so.42.fr:8443 --allow-root
+   ```
+6. Open `https://dpaes-so.42.fr:8443`.
+
+This works because `nginx.conf` passes the full `Host` header to PHP
+(`fastcgi_param HTTP_HOST $http_host;`). Debian's default `fastcgi_params`
+sends the host without the port, and WordPress would then build links to the
+old port or redirect in a loop.
 
 ## Where data lives and how it persists
 
