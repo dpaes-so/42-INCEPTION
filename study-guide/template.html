@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inception study guide</title>
+<meta name="claude:search" content="A two-week study guide for the 42 Inception project, organised as ten day-by-day chapters: each day has its reading, the project files explained line by line, commands to run, check questions with hidden answers and a done box. It reads like an annotated course reader with a diagram of the Docker stack at the top and a progress bar.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Spectral:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday learning: calm, exact, a course reader you work through one day at a time
+   IDEA an annotated textbook split into day chapters: code on the left, the teacher's note beside each line
+   PICTURE the Inception stack drawn as the request travels: browser, nginx, wordpress, mariadb, volumes
+   COLOUR white ground, ink #14110f, ultramarine #1d2bd8 leading, cool grey support; night #0d0e18
+   TYPE Spectral for headings, Inter for text, JetBrains Mono for code
+   LAYOUT one reading column; each day opens with a tinted band; on phones code sits above its note */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0d0e18);--ink:light-dark(#14110f,#ecebf3);--soft:light-dark(#4b4e5c,#a9abbd);
+--blue:light-dark(#1d2bd8,#8d97ff);--blue2:light-dark(#eceefd,#171a38);--rule:light-dark(#e3e4ec,#25283f);
+--code:light-dark(#f5f6fa,#14162a);--ok:light-dark(#11804a,#52d18c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:600;line-height:1.08;letter-spacing:-.02em;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(36px,5.4vw,52px)}
+h2{font-size:clamp(30px,4vw,42px)}
+h3{font-size:22px}
+p{margin:0 0 .9em}
+a{color:var(--blue)}
+code,pre{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:.86em;font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
+code{overflow-wrap:anywhere}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding-block:clamp(26px,3.6vw,48px);padding-inline:max(5vw,16px)}
+.top{background:var(--blue);color:#fff}
+.top .lede{font-size:18px;max-width:46em;color:#e9ebff}
+.meter{display:flex;align-items:center;gap:12px;margin-top:18px;font-weight:500}
+.meter .bar{flex:1;max-width:420px;height:10px;border-radius:5px;background:rgba(255,255,255,.25);overflow:hidden}
+.meter .bar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+nav.scroll{display:flex;gap:6px 16px;flex-wrap:wrap;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:15px}
+nav.scroll a{text-decoration:none;font-weight:500;white-space:nowrap}
+nav.scroll a.done::after{content:" ✓";color:var(--ok)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.col{max-width:760px}
+.soft{color:var(--soft)}
+/* stack diagram */
+.stack{display:flex;align-items:stretch;margin-top:26px;color:var(--ink)}
+.node{background:var(--bg);border-radius:10px;padding:14px 16px;font-weight:600}
+.node small,.ctr small{display:block;font-weight:400;font-size:13px;color:var(--soft)}
+.link{display:flex;flex-direction:column;justify-content:center;align-items:center;font-size:13px;font-weight:500;color:#fff;padding:0 6px;min-width:96px;text-align:center}
+.link::after{content:"";display:block;width:100%;min-width:40px;height:2px;margin-top:6px;background:#fff}
+.link span{white-space:nowrap}
+.vm{flex:1;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:14px;padding:12px}
+.vm>b,.net>b{display:block;font-size:13px;font-weight:600;color:#fff;margin-bottom:8px}
+.net{border:1.5px dashed rgba(255,255,255,.55);border-radius:12px;padding:12px}
+.ctrs{display:flex;align-items:stretch}
+.ctr{flex:1;background:var(--bg);border-radius:10px;padding:12px 14px;font-weight:600;font-size:17px}
+.ctr .lab{font-size:12px;font-weight:600;color:var(--blue);display:block;margin-bottom:2px}
+.vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(14em,1fr));gap:10px;margin-top:12px}
+.vol{background:rgba(0,0,0,.18);border-radius:10px;padding:10px 12px;font-size:14px;color:#fff}
+.vol code{color:#fff}
+@media(max-width:820px){.stack,.ctrs{flex-direction:column}.link{flex-direction:row;gap:8px;padding:8px 0;min-width:0}.link::after{display:none}.link::before{content:"↓";font-size:18px;line-height:1}}
+/* plan overview */
+.overview{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:10px}
+.overview a{display:flex;gap:12px;align-items:baseline;text-decoration:none;color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;min-height:44px}
+.overview a:hover{border-color:var(--blue)}
+.overview .dn{color:var(--blue);font-weight:600;white-space:nowrap}
+.overview .st{margin-left:auto;color:var(--ok);font-weight:600;white-space:nowrap}
+/* day chapters */
+.chapter{border-top:1px solid var(--rule)}
+.dayhead{background:var(--blue2);border-top:6px solid var(--blue)}
+.dayhead .num{font:600 15px Inter,sans-serif;color:var(--blue);display:block;margin-bottom:6px}
+.dayhead .goal{font-size:17.5px;max-width:48em;margin:0}
+.dayhead .time{font-size:14px;color:var(--soft);margin:8px 0 0}
+.step{font-family:Inter,sans-serif;font-size:14px;font-weight:600;color:var(--blue);margin:30px 0 8px;padding-top:12px;border-top:2px solid var(--blue);display:inline-block}
+.endday{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;border:1.5px solid var(--rule);border-radius:12px;padding:10px 16px;margin-top:30px;background:var(--bg)}
+.endday.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 7%,var(--bg))}
+.endday a{font-weight:600;text-decoration:none}
+label.chk{display:flex;gap:10px;align-items:center;min-height:44px;font-weight:600;cursor:pointer}
+label.chk input{width:22px;height:22px;accent-color:var(--ok)}
+/* story */
+ol.route{list-style:none;padding:0;margin:12px 0 0 14px;counter-reset:s;border-left:3px solid var(--blue);max-width:860px}
+ol.route li{counter-increment:s;position:relative;padding:0 0 18px 26px}
+ol.route li::before{content:counter(s);position:absolute;left:-15px;top:0;width:27px;height:27px;border-radius:50%;background:var(--blue);color:#fff;font:600 14px/27px Inter,sans-serif;text-align:center}
+ol.route b{display:block}
+/* concept cards */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21em),1fr));gap:14px;margin-top:8px}
+.card{border-top:3px solid var(--blue);background:var(--code);border-radius:4px 4px 10px 10px;padding:14px 16px}
+.card h3{font-size:19px}
+.card .where{font-size:14px;color:var(--soft);margin:0}
+/* files */
+.file{margin-top:26px}
+.file h3{font-size:24px}
+.file .path{font:500 14px "JetBrains Mono",monospace;color:var(--soft);margin-left:6px;letter-spacing:0}
+.file .intro{max-width:760px}
+.row{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 22px;border-top:1px solid var(--rule);padding:10px 0}
+.row pre{margin:0;background:var(--code);border-radius:8px;padding:10px 12px;overflow-x:auto;line-height:1.55}
+.row pre code{font-size:13.5px;overflow-wrap:normal;white-space:pre}
+.row .n{display:inline-block;width:2.4em;color:var(--soft);user-select:none}
+.row p{margin:0;padding-top:6px;font-size:15.5px}
+@media(max-width:760px){.row{grid-template-columns:minmax(0,1fr)}.row p{padding-top:8px}}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,24em),1fr));gap:22px;margin-top:10px}
+.tl{border:1px solid var(--rule);border-radius:12px;padding:16px 18px}
+.tl ol{padding-left:1.2em;margin:0}
+.tl li{margin:.35em 0}
+/* commands */
+.cmd{display:flex;align-items:flex-start;gap:8px;background:var(--code);border-radius:8px;padding:8px 8px 8px 12px;margin:6px 0;max-width:900px}
+.cmd code{flex:1;white-space:pre-wrap;overflow-wrap:anywhere;padding-top:6px;font-size:13.5px}
+.cmd button{flex:none}
+.why{font-size:15px;color:var(--soft);margin:0 0 12px 2px;max-width:900px}
+button{font:500 14px Inter,sans-serif;min-height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--blue)}
+button:focus-visible,a:focus-visible,summary:focus-visible,input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+/* evaluation */
+.ev{border-top:1px solid var(--rule);padding:16px 0}
+.ev h3{font-size:21px}
+.ev .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,19em),1fr));gap:12px 22px}
+.ev .lbl{font-weight:600;font-size:14px;color:var(--blue);margin:0 0 4px}
+.ev ul{margin:0;padding-left:1.1em}
+.say{border-left:3px solid var(--blue);padding:6px 12px;background:var(--blue2);border-radius:0 8px 8px 0;margin:8px 0 0;font-size:15.5px}
+/* questions */
+details{border-top:1px solid var(--rule);padding:4px 0;max-width:860px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";flex:none;width:24px;height:24px;border-radius:50%;border:1.5px solid var(--blue);color:var(--blue);display:grid;place-items:center;font-weight:600}
+details[open] summary::before{content:"−"}
+details .a{padding:0 0 10px 34px}
+.qgroup{margin-top:20px;font-size:15px;font-weight:600;color:var(--soft)}
+/* tables */
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:10px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:14px;color:var(--soft);font-weight:600}
+.skills{columns:2 22em;column-gap:28px;margin-top:10px}
+.skills label{break-inside:avoid;display:flex;gap:10px;align-items:flex-start;padding:8px 0;cursor:pointer;min-height:44px}
+.skills input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--ok)}
+footer{padding:28px max(5vw,16px);font-size:14px;color:var(--soft)}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media print{
+:root{color-scheme:light}
+body{font-size:11pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+nav.scroll,.cmd button,.endday a{display:none!important}
+.band{padding-block:14pt;padding-inline:0}
+.top,.dayhead{padding:16pt!important}
+.chapter{break-before:page}
+.dayhead{break-after:avoid}
+.row,.card,.ev,.tl,details,.cmd,table tr,.endday{break-inside:avoid}
+.step{break-after:avoid}
+h2,h3{break-after:avoid}
+.row{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr)}
+.row pre code,.cmd code{white-space:pre-wrap;overflow-wrap:anywhere}
+.cards,.two,.days{gap:8pt}
+a{text-decoration:none}
+}
+</style>
+</head>
+<body>
+
+<header class="band top" id="top">
+<div class="wrap">
+<h1>Inception study guide</h1>
+<p class="lede">Ten study days, one chapter each. Every chapter has what to read, the commands to run on your VM, questions with hidden answers, and a box to tick at the end. Days 11 to 14 are for review.</p>
+<div class="stack" aria-label="Diagram of the Inception stack">
+  <div class="node">Browser<small>https://dpaes-so.42.fr</small></div>
+  <div class="link"><span>HTTPS</span><span>port 443</span></div>
+  <div class="vm"><b>Your VM · Docker Engine · only port 443 is open</b>
+    <div class="net"><b>network: inception (bridge)</b>
+      <div class="ctrs">
+        <div class="ctr"><span class="lab">container</span>nginx<small>TLS 1.2 / 1.3, serves files, sends PHP on</small></div>
+        <div class="link"><span>FastCGI</span><span>port 9000</span></div>
+        <div class="ctr"><span class="lab">container</span>wordpress<small>PHP-FPM runs WordPress; WP-CLI installs it</small></div>
+        <div class="link"><span>SQL</span><span>port 3306</span></div>
+        <div class="ctr"><span class="lab">container</span>mariadb<small>stores posts, users, settings</small></div>
+      </div>
+    </div>
+    <div class="vols">
+      <div class="vol"><b>volume wordpress_data</b><br>site files, used by nginx and wordpress<br><code>/home/dpaes-so/data/wordpress</code></div>
+      <div class="vol"><b>volume mariadb_data</b><br>the database files<br><code>/home/dpaes-so/data/mariadb</code></div>
+      <div class="vol"><b>secrets</b><br>passwords as files in <code>/run/secrets/</code>, from <code>secrets/*.txt</code></div>
+    </div>
+  </div>
+</div>
+<div class="meter" aria-live="polite"><span id="prog">0 of 10 days done</span><div class="bar"><i id="progbar"></i></div></div>
+</div>
+</header>
+
+<nav class="scroll" aria-label="Days">
+<a href="#plan">Plan</a><a href="#day-1" data-n="1">Day 1</a><a href="#day-2" data-n="2">Day 2</a><a href="#day-3" data-n="3">Day 3</a><a href="#day-4" data-n="4">Day 4</a><a href="#day-5" data-n="5">Day 5</a><a href="#day-6" data-n="6">Day 6</a><a href="#day-7" data-n="7">Day 7</a><a href="#day-8" data-n="8">Day 8</a><a href="#day-9" data-n="9">Day 9</a><a href="#day-10" data-n="10">Day 10</a><a href="#commands">Commands</a>
+</nav>
+
+<section class="band" id="plan"><div class="wrap">
+<h2>The plan</h2>
+<p class="col">About 1.5 to 2 hours a day. Do the days in order, with the project running on your VM as <code>dpaes-so</code>. In each chapter: read, run the commands yourself, then answer the questions out loud before opening the answers. Tick the box at the end of the chapter. Ticks are saved in this browser only.</p>
+<ol class="overview">
+<li><a href="#day-1"><span class="dn">Day 1</span><span>The big picture</span><span class="st" data-st="1"></span></a></li>
+<li><a href="#day-2"><span class="dn">Day 2</span><span>Dockerfiles and PID 1</span><span class="st" data-st="2"></span></a></li>
+<li><a href="#day-3"><span class="dn">Day 3</span><span>NGINX and TLS</span><span class="st" data-st="3"></span></a></li>
+<li><a href="#day-4"><span class="dn">Day 4</span><span>WordPress and PHP-FPM</span><span class="st" data-st="4"></span></a></li>
+<li><a href="#day-5"><span class="dn">Day 5</span><span>MariaDB</span><span class="st" data-st="5"></span></a></li>
+<li><a href="#day-6"><span class="dn">Day 6</span><span>docker-compose.yml</span><span class="st" data-st="6"></span></a></li>
+<li><a href="#day-7"><span class="dn">Day 7</span><span>Makefile, .env, secrets</span><span class="st" data-st="7"></span></a></li>
+<li><a href="#day-8"><span class="dn">Day 8</span><span>The evaluation, for real</span><span class="st" data-st="8"></span></a></li>
+<li><a href="#day-9"><span class="dn">Day 9</span><span>Port changes and breaking things</span><span class="st" data-st="9"></span></a></li>
+<li><a href="#day-10"><span class="dn">Day 10</span><span>Questions and a mock defense</span><span class="st" data-st="10"></span></a></li>
+</ol>
+<p class="soft" style="margin-top:14px">Days 11 to 14: redo the day that felt hardest, re-read README, USER_DOC and DEV_DOC (the evaluator checks them), and do one more mock evaluation.</p>
+</div></section>
+
+<!-- ============================== DAY 1 ============================== -->
+<section class="chapter" id="day-1">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 1 of 10</span><h2>The big picture</h2>
+<p class="goal">What the project is, how the three containers connect, and three core ideas. No code yet.</p><p class="time">About 1.5 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · What Inception is</p>
+<p class="col">You run a WordPress website with <b>three containers</b>, each doing one job: <b>nginx</b> is the front door (HTTPS on port 443, encryption, images and CSS), <b>wordpress</b> runs the website's PHP code, and <b>mariadb</b> stores the data. Around them there is a private <b>network</b> so they can talk by name, two <b>volumes</b> so the data survives when containers are deleted, and <b>secrets</b> so passwords are files and not written in the code. The diagram at the top shows all of it.</p>
+<p class="step">Read 2 · One request, start to finish</p>
+<p class="col">If you can tell this story, you understand the project. This is what happens when someone opens <code>https://dpaes-so.42.fr</code>.</p>
+<ol class="route">
+<li><b>The name becomes an address</b>The line <code>127.0.0.1 dpaes-so.42.fr</code> in <code>/etc/hosts</code> tells the computer that the domain is this same machine.</li>
+<li><b>The only door: port 443</b>The browser connects to port 443 of the VM. Docker forwards it into the nginx container (<code>ports: "443:443"</code>). No other port is open to the outside.</li>
+<li><b>TLS handshake</b>nginx shows its certificate, made by <code>openssl</code> when the container started, and both sides agree on TLS 1.2 or 1.3. The browser warns because the certificate is self-signed, but the connection is still encrypted.</li>
+<li><b>nginx decides</b>An image or a CSS file? nginx reads it from <code>/var/www/html</code> (the shared volume) and answers itself. A PHP page, or a WordPress link? It sends the request to <code>wordpress:9000</code> over FastCGI.</li>
+<li><b>Docker's network finds wordpress</b>On the <code>inception</code> network, the name <code>wordpress</code> resolves to the wordpress container's IP. This is Docker's built-in DNS.</li>
+<li><b>PHP-FPM runs WordPress</b>A PHP-FPM worker runs WordPress's PHP code for this request.</li>
+<li><b>WordPress asks the database</b>WordPress reads <code>wp-config.php</code> and connects to <code>mariadb:3306</code> as <code>wp_user</code> with the password from the secret.</li>
+<li><b>MariaDB answers</b>MariaDB reads the posts, users and settings from <code>/var/lib/mysql</code>. That folder is the <code>mariadb_data</code> volume, whose files are in <code>/home/dpaes-so/data/mariadb</code>.</li>
+<li><b>Back to the browser</b>PHP builds the HTML page and gives it to nginx, which encrypts it and sends it to the browser.</li>
+</ol>
+<p class="step">Read 3 · Three core ideas</p>
+<div class="cards">
+<div class="card" id="c-vm"><h3>VM vs container</h3><p>A virtual machine imitates a whole computer, with its own operating system and kernel. It's heavy and slow to boot. A container is just an isolated group of processes that shares the VM's kernel: it sees its own files and network (namespaces) and gets limited CPU and memory (cgroups). It starts in a second and weighs megabytes.</p><p class="where">In your project: the VM is the host, and Docker runs 3 containers inside it.</p></div>
+<div class="card" id="c-image"><h3>Image vs container</h3><p>An image is a read-only template: files plus the command to run. A container is a running (or stopped) copy of an image, with a thin writable layer on top. One image can start many containers. Think of a cake mould and a cake.</p><p class="where">In your project: images <code>nginx</code>, <code>wordpress</code>, <code>mariadb</code>; containers with the same names.</p></div>
+<div class="card" id="c-compose"><h3>Docker Compose</h3><p>One YAML file describes several containers plus their network, volumes and secrets. <code>docker compose up</code> builds what's needed, creates everything and starts the containers in the right order. Without Compose you'd type a long <code>docker build</code> and <code>docker run</code> with many options for each container.</p><p class="where">In your project: <code>srcs/docker-compose.yml</code>, called by the Makefile.</p></div>
+</div>
+<p class="step">Do on your VM</p>
+<p class="why">Start the project first if it isn't running, from the repository folder:</p>
+<div class="cmd"><code>make</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker ps</code><button type="button">Copy</button></div>
+<p class="why">3 containers. Only nginx shows <code>0.0.0.0:443-&gt;443/tcp</code>: the only door to the outside.</p>
+<div class="cmd"><code>docker images</code><button type="button">Copy</button></div>
+<p class="why">The "moulds": <code>nginx</code>, <code>wordpress</code>, <code>mariadb</code>, and <code>debian:bookworm</code>, the base they're all built from.</p>
+<div class="cmd"><code>docker network ls</code><button type="button">Copy</button></div>
+<p class="why">Look for <code>inception_inception</code>, your private network.</p>
+<div class="cmd"><code>docker volume ls</code><button type="button">Copy</button></div>
+<p class="why"><code>inception_mariadb_data</code> and <code>inception_wordpress_data</code>.</p>
+<div class="cmd"><code>ls /home/$USER/data</code><button type="button">Copy</button></div>
+<p class="why">Where the data really is: <code>mariadb</code> and <code>wordpress</code>.</p>
+<p class="why">Then open <code>https://dpaes-so.42.fr</code> in the VM's browser, accept the warning, log in at <code>/wp-admin</code> as <code>dpaes-so</code> (password in <code>secrets/wp_admin_password.txt</code>) and look around.</p>
+<p class="step">Check yourself</p>
+<details><summary>What are the 3 containers, and what does each one do?</summary><div class="a">nginx: the only entry point; HTTPS on 443, serves files, sends PHP to WordPress. wordpress: runs WordPress's PHP code with PHP-FPM, and installs WordPress on the first start. mariadb: the database that stores posts, users, comments and settings.</div></details>
+<details><summary>Why is only nginx reachable from outside? On which port?</summary><div class="a">Only nginx has a published port (<code>ports: "443:443"</code>). 443 is the standard HTTPS port, and the subject says nginx must be the only entry point, on 443 only. The other containers are only on the private network.</div></details>
+<details><summary>How does the wordpress container find the database without knowing its IP?</summary><div class="a">By name. On the Docker network, the service name <code>mariadb</code> resolves to the MariaDB container's IP (Docker's built-in DNS). <code>wp-config.php</code> says the host is <code>mariadb:3306</code>.</div></details>
+<details><summary>What's the difference between an image and a container?</summary><div class="a">An image is a frozen template (files plus what to run), built from a Dockerfile. A container is a running copy of that image. One image can make many containers, like a cake mould and cakes.</div></details>
+<details><summary>Name one advantage of containers over VMs.</summary><div class="a">They share the host's kernel, so they're much lighter (megabytes, not gigabytes) and start in seconds. Also: each service is isolated, and an image runs the same on any machine.</div></details>
+<details><summary>What does Docker Compose do for you?</summary><div class="a">It reads one file describing all the containers, their network, volumes and secrets, and builds and starts everything in the right order with one command. Without it you'd type long <code>docker build</code> and <code>docker run</code> commands for each container.</div></details>
+<details><summary>If you delete the mariadb container, are the posts lost?</summary><div class="a">No. The database files are in the <code>mariadb_data</code> volume, stored in <code>/home/dpaes-so/data/mariadb</code> on the VM. A new container uses the same volume and finds everything.</div></details>
+<p class="why" style="margin-top:12px">Bonus: draw the diagram from the top of this page on paper, without looking.</p>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="0"> Day 1 done</label><a href="#day-2">Next: Day 2 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 2 ============================== -->
+<section class="chapter" id="day-2">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 2 of 10</span><h2>Dockerfiles and PID 1</h2>
+<p class="goal">How an image is built, and why every container's main program must be PID 1, in the foreground.</p><p class="time">About 1.5 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Four ideas</p>
+<div class="cards">
+<div class="card" id="c-dockerfile"><h3>Dockerfile</h3><p>The recipe for an image. <code>FROM</code> picks the base, <code>RUN</code> runs a command while building, <code>COPY</code> adds your files, <code>EXPOSE</code> documents a port, <code>WORKDIR</code> sets the default folder, and <code>ENTRYPOINT</code> is what runs when a container starts.</p><p class="where">In your project: <code>srcs/requirements/*/Dockerfile</code>.</p></div>
+<div class="card" id="c-layers"><h3>Layers and cache</h3><p>Each instruction makes a layer. When you rebuild, unchanged layers are reused, so it's fast. That's why <code>apt-get update</code>, <code>install</code> and the cleanup are in one <code>RUN</code>: one layer, and the deleted package lists never take up space.</p><p class="where">In your project: <code>docker history nginx</code>.</p></div>
+<div class="card" id="c-pid1"><h3>PID 1 and exec</h3><p>The first process in a container is PID 1. Docker sends it the stop signal, and when it exits the container stops. So the real service must be PID 1. Your scripts end with <code>exec program</code>: <code>exec</code> replaces the script with the program, which keeps the same PID 1.</p><p class="where">In your project: the last line of each <code>setup.sh</code>.</p></div>
+<div class="card" id="c-daemon"><h3>Foreground, not daemon</h3><p>Normally a server goes to the background (becomes a daemon). In a container that would make PID 1 end, and the container would stop. So you keep it in the foreground: <code>daemon off;</code> for nginx, <code>-F</code> for PHP-FPM, and MariaDB stays there by default. Tricks like <code>tail -f</code> or <code>sleep infinity</code> are forbidden: they keep the container alive even when the real service is dead.</p><p class="where">In your project: <code>exec nginx -g "daemon off;"</code>, <code>exec php-fpm8.2 -F</code>.</p></div>
+</div>
+<p class="step">Read 2 · The three Dockerfiles, line by line</p>
+<p class="col">Read the code first, guess what it does, then read the note. The code is your code, read from your repository.</p>
+<!--FILE:nginxdf-->
+<!--FILE:wpdf-->
+<!--FILE:dbdf-->
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>docker history nginx</code><button type="button">Copy</button></div>
+<p class="why">One line per layer, newest first. Find your <code>COPY</code> and <code>RUN</code> lines.</p>
+<div class="cmd"><code>docker exec nginx cat /proc/1/cmdline; echo</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress cat /proc/1/cmdline; echo</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec mariadb cat /proc/1/cmdline; echo</code><button type="button">Copy</button></div>
+<p class="why">Who is PID 1 in each container? You'll see the nginx master, the PHP-FPM master and mariadbd, never the setup script. That's what <code>exec</code> did.</p>
+<p class="step">Check yourself</p>
+<details><summary>What does <code>FROM debian:bookworm</code> mean, and why bookworm?</summary><div class="a">Build on top of the Debian 12 image. The subject wants the penultimate stable Debian or Alpine: Debian 13 (trixie) is the current stable, so 12 (bookworm) is the one before it.</div></details>
+<details><summary>Why are <code>apt-get update</code>, <code>install</code> and <code>rm -rf /var/lib/apt/lists/*</code> in one <code>RUN</code>?</summary><div class="a">One instruction = one layer. Deleting the package lists in the same layer means they never take space in the image. In a separate <code>RUN</code> they would still be stored in the earlier layer.</div></details>
+<details><summary><code>EXPOSE</code> vs <code>ports:</code>?</summary><div class="a"><code>EXPOSE</code> only documents which port the container listens on. <code>ports:</code> in the compose file actually opens a port on the VM. Only nginx has <code>ports:</code>.</div></details>
+<details><summary>What is PID 1, and why does every script end with <code>exec</code>?</summary><div class="a">PID 1 is the container's main process: it gets the stop signal, and when it ends, the container stops. <code>exec</code> replaces the script with the real program, so the service becomes PID 1. Docker can stop it cleanly and notice when it crashes.</div></details>
+<details><summary>Why <code>daemon off;</code> and <code>-F</code>? Why is <code>tail -f</code> forbidden?</summary><div class="a">They keep nginx and PHP-FPM in the foreground. If they went to the background, PID 1 would end and the container would stop. <code>tail -f</code> or <code>sleep infinity</code> would keep the container alive even if the real service died, hiding crashes: a hack the subject forbids.</div></details>
+<details><summary>Why is <code>ENTRYPOINT</code> written with brackets, <code>["/usr/local/bin/setup.sh"]</code>?</summary><div class="a">That's the "exec form": Docker runs the program directly, without wrapping it in an extra shell. So the script, and after <code>exec</code> the service, is PID 1.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="1"> Day 2 done</label><a href="#day-3">Next: Day 3 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 3 ============================== -->
+<section class="chapter" id="day-3">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 3 of 10</span><h2>NGINX and TLS</h2>
+<p class="goal">How nginx answers on 443, why the browser warns, and how PHP requests reach WordPress.</p><p class="time">About 1.5 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Two ideas</p>
+<div class="cards">
+<div class="card" id="c-tls"><h3>TLS and certificates</h3><p>TLS encrypts the connection, and the certificate says who the server is. A self-signed certificate is signed by itself rather than by a trusted authority, so the browser warns, but the encryption is the same. TLS 1.2 and 1.3 are the safe versions; 1.0 and 1.1 are old and refused.</p><p class="where">In your project: <code>ssl_protocols</code> in nginx.conf, <code>openssl req</code> in nginx setup.sh.</p></div>
+<div class="card" id="c-fastcgi"><h3>FastCGI</h3><p>nginx can't run PHP. For PHP requests it acts as a middleman: it sends the request to another program over the FastCGI protocol and returns the answer. That program is PHP-FPM.</p><p class="where">In your project: <code>fastcgi_pass wordpress:9000;</code>.</p></div>
+</div>
+<p class="step">Read 2 · nginx's config and start script, line by line</p>
+<!--FILE:nginxconf-->
+<!--FILE:nginxsh-->
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>openssl s_client -connect dpaes-so.42.fr:443 -tls1_2 &lt;/dev/null | grep -E "Protocol|subject"</code><button type="button">Copy</button></div>
+<p class="why">Connects with TLS 1.2 and shows the certificate's name.</p>
+<div class="cmd"><code>openssl s_client -connect dpaes-so.42.fr:443 -tls1_1 &lt;/dev/null</code><button type="button">Copy</button></div>
+<p class="why">Fails: TLS 1.1 is refused.</p>
+<div class="cmd"><code>curl -v http://dpaes-so.42.fr</code><button type="button">Copy</button></div>
+<p class="why">"Connection refused": nothing listens on port 80.</p>
+<div class="cmd"><code>docker exec nginx ls -l /etc/nginx/ssl</code><button type="button">Copy</button></div>
+<p class="why">The key and certificate made at start.</p>
+<p class="step">Check yourself</p>
+<details><summary>What does <code>listen 443 ssl;</code> do, and why does http fail?</summary><div class="a">nginx listens on port 443 with TLS. Nothing listens on port 80 and only 443 is published, so an http connection is refused.</div></details>
+<details><summary>What does <code>ssl_protocols TLSv1.2 TLSv1.3;</code> do?</summary><div class="a">Allows only TLS 1.2 and 1.3. Clients that try 1.0 or 1.1 are refused.</div></details>
+<details><summary>Explain <code>-x509</code> and <code>-nodes</code> in the openssl line.</summary><div class="a"><code>-x509</code> makes a finished self-signed certificate instead of a request to send to an authority. <code>-nodes</code> leaves the key without a password, so nginx can start without anyone typing one.</div></details>
+<details><summary>What does <code>try_files $uri $uri/ /index.php?$args;</code> do?</summary><div class="a">If the requested file exists, send it. If it's a folder, use it. Otherwise give the request to WordPress's <code>index.php</code>, keeping the query. That's how WordPress's nice links work.</div></details>
+<details><summary>What does <code>fastcgi_pass wordpress:9000;</code> do, and why does <code>SCRIPT_FILENAME</code> work across containers?</summary><div class="a">It sends PHP requests over FastCGI to PHP-FPM in the wordpress container, port 9000. <code>SCRIPT_FILENAME</code> is <code>/var/www/html/...</code>, and that path exists in both containers because both mount the <code>wordpress_data</code> volume there.</div></details>
+<details><summary>Why the <code>fastcgi_param HTTP_HOST $http_host;</code> line?</summary><div class="a">It passes the host with its port to WordPress. Debian's default drops the port, and then WordPress breaks if nginx is moved to another port in the evaluation.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="2"> Day 3 done</label><a href="#day-4">Next: Day 4 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 4 ============================== -->
+<section class="chapter" id="day-4">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 4 of 10</span><h2>WordPress and PHP-FPM</h2>
+<p class="goal">How PHP runs, and what the WordPress script does on the first start and on later starts.</p><p class="time">About 1.5 to 2 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Two ideas</p>
+<div class="cards">
+<div class="card" id="c-fpm"><h3>PHP-FPM</h3><p>The FastCGI Process Manager: a master process plus a few workers that run PHP code. Yours listens on TCP port 9000 so nginx can reach it from its own container.</p><p class="where">In your project: <code>www.conf</code>, <code>exec php-fpm8.2 -F</code>.</p></div>
+<div class="card" id="c-wpcli"><h3>WP-CLI</h3><p>A command-line tool for WordPress. Your script uses it to download WordPress, write <code>wp-config.php</code>, install the site and create the users. That's why the evaluator never sees the installation page.</p><p class="where">In your project: every <code>wp ...</code> line in wordpress setup.sh.</p></div>
+</div>
+<p class="step">Read 2 · PHP-FPM's config and the WordPress script, line by line</p>
+<p class="col">You already read the WordPress Dockerfile on Day 2. Re-read it if it's not fresh.</p>
+<!--FILE:wwwconf-->
+<!--FILE:wpsh-->
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>docker logs wordpress</code><button type="button">Copy</button></div>
+<p class="why">What the script printed. On a later start you won't see the download and install lines.</p>
+<div class="cmd"><code>docker exec wordpress wp user list --allow-root</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress grep DB_ wp-config.php</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress wp option get home --allow-root</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress ls -la /var/www/html</code><button type="button">Copy</button></div>
+<p class="why">Everything belongs to <code>www-data</code> (the <code>chown</code>), and you can see the <code>.core_downloaded</code> marker.</p>
+<p class="step">Check yourself</p>
+<details><summary>What is PHP-FPM, and why <code>listen = 0.0.0.0:9000</code>?</summary><div class="a">The program that runs PHP for nginx: a master plus workers. It listens on TCP port 9000 so nginx, in another container, can reach it. Debian's default socket file only works inside the same container.</div></details>
+<details><summary>What does the wait loop do, and why does it stop after 60 tries?</summary><div class="a">It tries to connect to MariaDB once a second until it works. It has a limit because infinite loops are forbidden. After 60 failures it exits with an error, and <code>restart: on-failure</code> starts the container again.</div></details>
+<details><summary>What happens on the first start vs a later start?</summary><div class="a">First start: download WordPress, create <code>wp-config.php</code>, install the site with the admin, set the comment option, create the second user, <code>chown</code>, then start PHP-FPM. Later starts: every <code>if</code> is false (already done), so only <code>chown</code> and PHP-FPM.</div></details>
+<details><summary>Why <code>--allow-root</code>?</summary><div class="a">The script runs as root, and WP-CLI refuses to run as root unless you allow it.</div></details>
+<details><summary>Why <code>comment_previously_approved 0</code>?</summary><div class="a">By default WordPress hides a user's first comment until the admin approves it. In the evaluation the comment must appear, so this publishes comments right away.</div></details>
+<details><summary>Why the <code>chown</code> at the end?</summary><div class="a">WP-CLI ran as root, so the files belong to root. PHP-FPM runs as <code>www-data</code>, and couldn't save uploads without the <code>chown</code>.</div></details>
+<details><summary>Why is <code>php8.2-zip</code> installed?</summary><div class="a">WP-CLI 3 downloads WordPress as a <code>.zip</code>, and PHP needs the zip extension to unpack it. Without it, <code>wp core download</code> fails and the container never becomes healthy.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="3"> Day 4 done</label><a href="#day-5">Next: Day 5 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 5 ============================== -->
+<section class="chapter" id="day-5">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 5 of 10</span><h2>MariaDB</h2>
+<p class="goal">How the database is set up on the first start, who may log in, and how to show it to the evaluator.</p><p class="time">About 1.5 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Two ideas</p>
+<div class="cards">
+<div class="card" id="c-dbusers"><h3>Database users</h3><p>A MariaDB user is a name plus where it may connect from: <code>'wp_user'@'%'</code> means from any host. WordPress needs that because it connects from another container. Root may only connect from inside the MariaDB container (<code>@'localhost'</code>), with a password.</p><p class="where">In your project: the SQL in mariadb setup.sh.</p></div>
+<div class="card" id="c-socket"><h3>Socket vs TCP</h3><p>Inside the MariaDB container, clients connect through a socket file (<code>/run/mysqld/mysqld.sock</code>). From other containers they connect over the network on port 3306, which only works because of <code>bind-address = 0.0.0.0</code>.</p><p class="where">In your project: <code>99-inception.cnf</code>.</p></div>
+</div>
+<p class="step">Read 2 · MariaDB's config and start script, line by line</p>
+<p class="col">You already read the MariaDB Dockerfile on Day 2.</p>
+<!--FILE:dbconf-->
+<!--FILE:dbsh-->
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>docker exec -it mariadb mariadb -u wp_user -p</code><button type="button">Copy</button></div>
+<p class="why">The password is in <code>secrets/db_password.txt</code>. Then, inside MariaDB:</p>
+<div class="cmd"><code>SHOW DATABASES; USE wordpress; SHOW TABLES; SELECT user_login FROM wp_users;</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec -it mariadb mariadb -u root -p</code><button type="button">Copy</button></div>
+<p class="why">Root's password is in <code>secrets/db_root_password.txt</code>. Then:</p>
+<div class="cmd"><code>SELECT user, host FROM mysql.user;</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec mariadb ls -a /var/lib/mysql</code><button type="button">Copy</button></div>
+<p class="why">Find the <code>.inception_initialized</code> marker and the <code>wordpress</code> folder (the database).</p>
+<p class="step">Check yourself</p>
+<details><summary>Why <code>bind-address = 0.0.0.0</code>?</summary><div class="a">So MariaDB accepts network connections from other containers. Debian's default, <code>127.0.0.1</code>, only allows connections from inside the MariaDB container, and WordPress couldn't connect.</div></details>
+<details><summary>What does <code>'wp_user'@'%'</code> mean?</summary><div class="a">The user <code>wp_user</code> may connect from any host. WordPress connects from another container, so it needs that.</div></details>
+<details><summary>What does <code>mariadbd --bootstrap</code> do?</summary><div class="a">It runs the server in a special mode that reads SQL from its input, runs it and exits, with no network and nothing left running in the background. It creates the database, the user and root's password on the first start.</div></details>
+<details><summary>Why <code>--skip-test-db</code>?</summary><div class="a">Without it, MariaDB creates a <code>test</code> database and anonymous users. An anonymous user would block <code>-u wp_user</code> logins from inside the container.</div></details>
+<details><summary>What is the <code>.inception_initialized</code> file for?</summary><div class="a">A marker. If it exists, the setup was already done, so the script skips it and starts the server. That's why data survives restarts.</div></details>
+<details><summary>How do you log into the database? (the evaluator asks)</summary><div class="a"><code>docker exec -it mariadb mariadb -u wp_user -p</code>, with the password from <code>secrets/db_password.txt</code>. Then <code>SHOW DATABASES; USE wordpress; SHOW TABLES;</code> to show it isn't empty. Root works with <code>-u root</code> and the root password.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="4"> Day 5 done</label><a href="#day-6">Next: Day 6 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 6 ============================== -->
+<section class="chapter" id="day-6">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 6 of 10</span><h2>docker-compose.yml</h2>
+<p class="goal">The file that ties everything together: services, network, volumes, secrets, healthchecks and restarts.</p><p class="time">About 2 hours: the longest file</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Five ideas</p>
+<div class="cards">
+<div class="card" id="c-network"><h3>Docker network</h3><p>A <b>bridge</b> network is a private virtual network. Containers on it reach each other by service name (built-in DNS), and the outside only gets in through published ports. <code>network: host</code> would put containers straight on the VM's network, with no isolation. That and <code>links:</code> are forbidden.</p><p class="where">In your project: the <code>inception</code> network; <code>docker network ls</code> shows <code>inception_inception</code>.</p></div>
+<div class="card" id="c-volumes"><h3>Volumes vs bind mounts</h3><p>A bind mount puts a host folder directly into a container; Docker doesn't manage it. A named volume is managed by Docker: it has a name and you can list, inspect and remove it. The subject wants named volumes whose data ends up in <code>/home/login/data</code>, so yours are named volumes with <code>driver_opts</code> pointing there.</p><p class="where">In your project: <code>mariadb_data</code> and <code>wordpress_data</code>; <code>docker volume inspect</code> shows the path.</p></div>
+<div class="card" id="c-secrets"><h3>Secrets vs environment variables</h3><p>Environment variables can be read with <code>docker inspect</code>, are passed down to every child process and can end up in logs. A secret is a file mounted read-only at <code>/run/secrets/name</code>, only in the services that ask for it. Settings go in <code>.env</code>; passwords go in secrets.</p><p class="where">In your project: <code>srcs/.env</code> and <code>secrets/*.txt</code>.</p></div>
+<div class="card" id="c-health"><h3>Healthchecks and depends_on</h3><p>A healthcheck is a command Docker runs regularly to decide whether a container is healthy. <code>depends_on</code> with <code>condition: service_healthy</code> waits for that, not just for "started". So the order is: MariaDB answers, then WordPress finishes its setup, then nginx starts.</p><p class="where">In your project: the <code>healthcheck:</code> blocks in the compose file.</p></div>
+<div class="card" id="c-restart"><h3>Restart policy</h3><p><code>restart: on-failure</code>: if the main process crashes (exits with an error code), Docker starts the container again. A container you stopped yourself stays stopped. After a VM reboot you run <code>make</code> again.</p><p class="where">In your project: every service.</p></div>
+</div>
+<p class="step">Read 2 · docker-compose.yml, line by line</p>
+<!--FILE:compose-->
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>docker network inspect inception_inception</code><button type="button">Copy</button></div>
+<p class="why">Find the three containers and their IPs under "Containers".</p>
+<div class="cmd"><code>docker exec wordpress getent hosts mariadb</code><button type="button">Copy</button></div>
+<p class="why">Docker's DNS in action: the name <code>mariadb</code> gives an IP.</p>
+<div class="cmd"><code>docker volume inspect inception_mariadb_data</code><button type="button">Copy</button></div>
+<p class="why">Find <code>"device": "/home/dpaes-so/data/mariadb"</code>, exactly what the evaluator looks for.</p>
+<div class="cmd"><code>docker exec wordpress ls /run/secrets</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec nginx ls /run/secrets</code><button type="button">Copy</button></div>
+<p class="why">wordpress has 3 secrets; nginx has none (empty, or "No such file or directory").</p>
+<div class="cmd"><code>docker inspect -f '{{.State.Health.Status}}' wordpress</code><button type="button">Copy</button></div>
+<p class="step">Check yourself</p>
+<details><summary>What does <code>name: inception</code> change?</summary><div class="a">It's the project name, put in front of what Compose creates: the network is <code>inception_inception</code> and the volumes are <code>inception_mariadb_data</code> and <code>inception_wordpress_data</code>.</div></details>
+<details><summary>How do the containers find each other?</summary><div class="a">They're on the same bridge network, <code>inception</code>, where each service name is a hostname resolved by Docker's DNS.</div></details>
+<details><summary>Are your volumes named volumes or bind mounts? Where is the data?</summary><div class="a">Named volumes, as the subject requires. They use the <code>local</code> driver with <code>driver_opts</code> (<code>type: none</code>, <code>o: bind</code>, <code>device: /home/${USER}/data/...</code>), so their data is stored in <code>/home/dpaes-so/data</code>. They show in <code>docker volume ls</code>, and <code>inspect</code> shows the path.</div></details>
+<details><summary>Where do the secrets appear, and who gets which?</summary><div class="a">As read-only files in <code>/run/secrets/</code>. mariadb gets <code>db_password</code> and <code>db_root_password</code>. wordpress gets <code>db_password</code>, <code>wp_admin_password</code> and <code>wp_user_password</code>. nginx gets none.</div></details>
+<details><summary>In what order do the containers start, and why?</summary><div class="a">mariadb, then wordpress once mariadb is healthy (the ping answers), then nginx once wordpress is healthy (PHP-FPM is PID 1). That's <code>depends_on: condition: service_healthy</code>.</div></details>
+<details><summary>What does <code>restart: on-failure</code> do?</summary><div class="a">Restarts a container when its main process crashes (exits with an error). A container stopped on purpose stays stopped.</div></details>
+<details><summary>Why does nginx also mount <code>wordpress_data</code>?</summary><div class="a">To serve images and CSS itself, and so the PHP file paths it sends to PHP-FPM (<code>/var/www/html/...</code>) are the same in both containers.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="5"> Day 6 done</label><a href="#day-7">Next: Day 7 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 7 ============================== -->
+<section class="chapter" id="day-7">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 7 of 10</span><h2>Makefile, .env and secrets</h2>
+<p class="goal">The entry point, the settings, the passwords, and what really happens when you type <code>make</code>.</p><p class="time">About 1.5 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · The files, line by line</p>
+<!--FILE:makefile-->
+<!--FILE:envexample-->
+<!--FILE:gitignore-->
+<article class="file" id="f-secrets"><h3>secrets <span class="path">secrets/*.txt</span></h3>
+<p class="intro">Not in git: you create them on each machine. One password per file. Each is mounted only in the containers that list it.</p>
+<div class="scroll"><table><thead><tr><th>File</th><th>Used by</th><th>For</th></tr></thead><tbody>
+<tr><td><code>db_password.txt</code></td><td>mariadb, wordpress</td><td>MariaDB creates <code>wp_user</code> with it; WordPress uses it to connect</td></tr>
+<tr><td><code>db_root_password.txt</code></td><td>mariadb</td><td>the root password</td></tr>
+<tr><td><code>wp_admin_password.txt</code></td><td>wordpress</td><td>the admin account (<code>dpaes-so</code>)</td></tr>
+<tr><td><code>wp_user_password.txt</code></td><td>wordpress</td><td>the second user (<code>editor</code>)</td></tr>
+</tbody></table></div>
+<p style="margin-top:10px">No <code>"</code>, <code>'</code> or <code>\</code> in any password. Use <code>openssl rand -hex 16</code>, or simple ones like <code>1234</code>.</p>
+</article>
+<article class="file" id="f-dockerignore"><h3>.dockerignore <span class="path">srcs/requirements/*/.dockerignore</span></h3>
+<p class="intro">Each service folder has one with <code>.git</code> and <code>*.md</code>: files Docker leaves out when it builds. It keeps the build small.</p></article>
+<p class="step">Read 2 · What <code>make</code> does</p>
+<p class="col">The first start and the later starts behave differently. That's what the marker files are for: <code>.inception_initialized</code> and <code>.core_downloaded</code>.</p>
+<div class="two">
+<div class="tl"><h3>First start (empty data folder)</h3><ol>
+<li><code>mkdir -p</code> the two data folders, then Compose builds the 3 images.</li>
+<li>Compose creates the network <code>inception_inception</code> and the two volumes.</li>
+<li><b>mariadb</b>: no marker, so it runs <code>mariadb-install-db</code>, then the SQL with <code>--bootstrap</code>, creates the marker and runs <code>exec mariadbd</code>. The ping answers: <b>healthy</b>.</li>
+<li><b>wordpress</b> (waits for mariadb to be healthy): the wait loop succeeds. It downloads WordPress, writes <code>wp-config.php</code>, installs the site, sets the comment option, creates the user, runs <code>chown</code>, then <code>exec php-fpm</code>: <b>healthy</b>.</li>
+<li><b>nginx</b> (waits for wordpress to be healthy): makes the certificate and runs <code>exec nginx</code>. The site is up on 443.</li>
+</ol></div>
+<div class="tl"><h3>Every later start (data exists)</h3><ol>
+<li>Images are rebuilt only if files changed.</li>
+<li><b>mariadb</b>: the marker exists, so it goes straight to <code>exec mariadbd</code>.</li>
+<li><b>wordpress</b>: the wait loop runs, then every <code>if</code> is false (downloaded, configured, installed, user exists). It runs <code>chown</code> and <code>exec php-fpm</code>.</li>
+<li><b>nginx</b>: makes a new certificate (every start) and runs <code>exec nginx</code>.</li>
+<li>Posts, comments and edits are still there, because they live in <code>/home/dpaes-so/data</code>.</li>
+</ol></div>
+</div>
+<p class="step">Do on your VM</p>
+<div class="cmd"><code>make down</code><button type="button">Copy</button></div>
+<div class="cmd"><code>make</code><button type="button">Copy</button></div>
+<p class="why">Watch the order: mariadb Healthy, then wordpress Healthy, then nginx Started.</p>
+<div class="cmd"><code>make fclean &amp;&amp; make</code><button type="button">Copy</button></div>
+<p class="why">A full first start. Then compare <code>docker logs wordpress</code> with the later-start log.</p>
+<div class="cmd"><code>git status --ignored</code><button type="button">Copy</button></div>
+<p class="why"><code>srcs/.env</code> and <code>secrets/</code> are listed as ignored.</p>
+<p class="step">Check yourself</p>
+<details><summary>What does <code>make</code> do, step by step?</summary><div class="a">It runs <code>up</code>: <code>mkdir -p</code> the two data folders, then <code>docker compose up --build -d</code>, which builds the images if needed, creates the network and volumes and starts the containers in the background.</div></details>
+<details><summary>Why create the folders first?</summary><div class="a">The volumes point at <code>/home/$USER/data/mariadb</code> and <code>.../wordpress</code>, and Docker fails if those folders don't exist.</div></details>
+<details><summary><code>make down</code> vs <code>make fclean</code> vs <code>make re</code>?</summary><div class="a"><code>down</code>: remove containers and network, keep the data. <code>fclean</code>: also remove volumes and images, and delete the data. <code>re</code>: <code>fclean</code>, then <code>make</code>, so you start with an empty site.</div></details>
+<details><summary>Why does <code>fclean</code> need <code>sudo</code>?</summary><div class="a">The data files belong to the container users (<code>mysql</code>, <code>www-data</code>), not to you, so deleting them needs root.</div></details>
+<details><summary>What goes in <code>.env</code> and what goes in secrets?</summary><div class="a"><code>.env</code>: settings that aren't secret (domain, database name, usernames, emails). Secrets: the four passwords, as files.</div></details>
+<details><summary>Why the <code>.gitignore</code>?</summary><div class="a">So <code>srcs/.env</code> and <code>secrets/</code> are never committed. Passwords in the repository mean 0 at the evaluation.</div></details>
+<details><summary>What do you do if you change the passwords?</summary><div class="a"><code>make fclean</code> first. The old database still has the old passwords, so WordPress couldn't connect with the new ones.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="6"> Day 7 done</label><a href="#day-8">Next: Day 8 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 8 ============================== -->
+<section class="chapter" id="day-8">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 8 of 10</span><h2>The evaluation, for real</h2>
+<p class="goal">Every section of the sheet: what they check, what you run, what you say. Then do it all from a fresh clone.</p><p class="time">About 2 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read · The sheet, section by section</p>
+
+<div class="ev"><h3>Preliminary tests</h3><div class="grid">
+<div><p class="lbl">They check</p><ul><li>Their <code>git clone</code> is in an empty folder</li><li>No credentials in git, only in files created during the evaluation</li></ul></div>
+<div><p class="lbl">You do</p>
+<div class="cmd"><code>cp srcs/.env.example srcs/.env</code><button type="button">Copy</button></div>
+<div class="cmd"><code>mkdir -p secrets &amp;&amp; for s in db_password db_root_password wp_admin_password wp_user_password; do openssl rand -hex 16 &gt; secrets/$s.txt; done</code><button type="button">Copy</button></div>
+<div class="cmd"><code>cat .gitignore</code><button type="button">Copy</button></div></div></div>
+<p class="say">"The passwords are Docker secrets, files in <code>secrets/</code>, and <code>.gitignore</code> keeps them and <code>.env</code> out of git."</p></div>
+
+<div class="ev"><h3>General instructions</h3><div class="grid">
+<div><p class="lbl">They check</p><ul><li><code>srcs/</code> and the Makefile are at the root</li><li>They run the cleanup command</li><li>The compose file has <code>networks</code>, and no <code>network: host</code> or <code>links:</code></li><li>No <code>--link</code> anywhere</li><li>Dockerfiles: no <code>tail -f</code> or background program; the entrypoint script runs nothing in the background; <code>FROM debian:bookworm</code></li><li>No infinite loops in the scripts</li><li>They run <code>make</code></li></ul></div>
+<div><p class="lbl">You show</p><ul><li>Each Dockerfile ends with <code>ENTRYPOINT ["/usr/local/bin/setup.sh"]</code></li><li>Each script ends with <code>exec</code> + the program in the foreground</li><li>MariaDB's setup uses <code>--bootstrap</code>, so nothing runs in the background</li><li>The only loop has a limit: <code>for attempt in $(seq 1 60)</code></li></ul></div></div>
+<p class="say">"Debian 13 is the current stable, so bookworm (12) is the penultimate. Every script finishes with <code>exec</code>, so the real service is PID 1 in the foreground."</p></div>
+
+<div class="ev"><h3>Activity overview</h3>
+<p>They ask you to explain Docker and Compose, an image with and without Compose, Docker vs VMs, and the folder structure. Practise questions 1 to 4 in Day 10.</p></div>
+
+<div class="ev"><h3>README check and documentation check</h3>
+<p>The README's first line is in italics: <em>This project has been created as part of the 42 curriculum by dpaes-so.</em> It has Description, Instructions, and Resources with an AI usage part. USER_DOC covers start/stop, the website and admin panel, credentials and checks. DEV_DOC covers setup, the Makefile, Compose commands, persistence and port changes. Know where each part is.</p></div>
+
+<div class="ev"><h3>Simple setup and NGINX with SSL/TLS</h3><div class="grid">
+<div><p class="lbl">They check</p><ul><li>Only port 443; http (port 80) can't connect</li><li>The site opens at https://dpaes-so.42.fr, with no install page</li><li>A certificate is used, and TLS 1.2/1.3 is demonstrated</li></ul></div>
+<div><p class="lbl">You run</p>
+<div class="cmd"><code>docker compose -f srcs/docker-compose.yml ps</code><button type="button">Copy</button></div>
+<div class="cmd"><code>curl -v http://dpaes-so.42.fr</code><button type="button">Copy</button></div>
+<div class="cmd"><code>openssl s_client -connect dpaes-so.42.fr:443 -tls1_2 &lt;/dev/null | grep -E "Protocol|subject"</code><button type="button">Copy</button></div>
+<div class="cmd"><code>openssl s_client -connect dpaes-so.42.fr:443 -tls1_1 &lt;/dev/null</code><button type="button">Copy</button></div></div></div>
+<p class="say">"curl on http gets 'connection refused' because nothing listens on 80. TLS 1.2 connects, TLS 1.1 fails. In the browser, the padlock's connection details show TLS 1.3. The warning appears because the certificate is self-signed."</p></div>
+
+<div class="ev"><h3>Docker basics</h3>
+<p>One non-empty Dockerfile per service, written by you. Each starts with <code>FROM debian:bookworm</code>. The images are named after their services (check with <code>docker images</code>: nginx, wordpress, mariadb). Everything was built by Compose through the Makefile.</p></div>
+
+<div class="ev"><h3>Docker network</h3>
+<div class="cmd"><code>docker network ls</code><button type="button">Copy</button></div>
+<p class="say">"The three containers are on a private bridge network called <code>inception</code>. They find each other by name, so WordPress connects to <code>mariadb</code>. From outside you can only reach nginx on 443."</p></div>
+
+<div class="ev"><h3>WordPress with php-fpm and its volume</h3><div class="grid">
+<div><p class="lbl">You run</p>
+<div class="cmd"><code>grep -i nginx srcs/requirements/wordpress/Dockerfile</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker volume ls</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker volume inspect inception_wordpress_data</code><button type="button">Copy</button></div></div>
+<div><p class="lbl">In the browser</p><ul><li>Log in as <code>editor</code> (password in <code>secrets/wp_user_password.txt</code>), open the "Hello world!" post and comment</li><li>Log in at <code>/wp-admin</code> as <code>dpaes-so</code>, which has no "admin" in it</li><li>Pages → Sample Page → change the title → Update → view the page</li></ul></div></div>
+<p class="say">"The inspect output shows <code>device: /home/dpaes-so/data/wordpress</code>. It's a named volume whose data is stored in my home folder."</p></div>
+
+<div class="ev"><h3>MariaDB and its volume</h3><div class="grid">
+<div><p class="lbl">You run</p>
+<div class="cmd"><code>docker volume inspect inception_mariadb_data</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec -it mariadb mariadb -u wp_user -p</code><button type="button">Copy</button></div></div>
+<div><p class="lbl">Then, in MariaDB</p>
+<div class="cmd"><code>SHOW DATABASES; USE wordpress; SHOW TABLES; SELECT user_login FROM wp_users;</code><button type="button">Copy</button></div></div></div>
+<p class="say">"I open a MariaDB client inside the container with <code>docker exec</code>. The password is in <code>secrets/db_password.txt</code>. Root works the same way with <code>-u root</code> and the root password."</p></div>
+
+<div class="ev"><h3>Persistence</h3>
+<p>They reboot the VM (<code>sudo reboot</code>). Afterwards you go to the repository folder and run <code>make</code>. The page edit and the comment are still there, because the data is on the VM's disk in <code>/home/dpaes-so/data</code>.</p></div>
+
+<div class="ev"><h3>Configuration modification</h3>
+<p>They pick a service and a new port; you change it, rebuild, and it must work. That's Day 9.</p></div>
+
+<p class="step">Do on your VM</p>
+<p class="col">In a new empty folder: <code>git clone</code> your repository, create <code>.env</code> and the secrets, run the cleanup command from the sheet, then go through every section above in order. Time yourself.</p>
+<p class="step">Check yourself</p>
+<p class="col">Can you do every section without reading this page? If one needed notes, redo it tomorrow before Day 9.</p>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="7"> Day 8 done</label><a href="#day-9">Next: Day 9 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 9 ============================== -->
+<section class="chapter" id="day-9">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 9 of 10</span><h2>Port changes and breaking things</h2>
+<p class="goal">The sheet's "configuration modification", plus crashes, reboots and reading errors.</p><p class="time">About 2 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read 1 · Changing a port</p>
+<p class="col">The evaluator picks a service and a new port. Edit, then <code>make</code>. The site data is kept. To go back, undo the edits and repeat. All three were tested.</p>
+<div class="scroll"><table><thead><tr><th>Service</th><th>Edit</th><th>Then</th></tr></thead><tbody>
+<tr><td><b>PHP-FPM</b><br>9000 → 9001</td><td><code>www.conf</code>: <code>listen = 0.0.0.0:9001</code><br><code>nginx.conf</code>: <code>fastcgi_pass wordpress:9001;</code><br><code>wordpress/Dockerfile</code>: <code>EXPOSE 9001</code></td><td><code>make</code></td></tr>
+<tr><td><b>MariaDB</b><br>3306 → 3307</td><td><code>99-inception.cnf</code>: <code>port = 3307</code><br><code>mariadb/Dockerfile</code>: <code>EXPOSE 3307</code><br>wordpress <code>setup.sh</code>: <code>--dbhost=mariadb:3307</code>, and <code>-P 3307</code> in the wait check (<code>-h mariadb -P 3307</code>)</td><td>Update <code>wp-config.php</code> (command below), then <code>make</code></td></tr>
+<tr><td><b>NGINX</b><br>443 → 8443</td><td><code>nginx.conf</code>: <code>listen 8443 ssl;</code><br>compose: <code>"8443:8443"</code><br><code>nginx/Dockerfile</code>: <code>EXPOSE 8443</code></td><td><code>make</code>, then the two <code>wp option</code> commands below; open <code>https://dpaes-so.42.fr:8443</code></td></tr>
+</tbody></table></div>
+<p style="margin-top:16px"><b>MariaDB: update the existing <code>wp-config.php</code></b>, which was written at install with the old port and lives in the volume:</p>
+<div class="cmd"><code>docker compose -f srcs/docker-compose.yml run --rm --no-deps --entrypoint wp wordpress config set DB_HOST mariadb:3307 --allow-root</code><button type="button">Copy</button></div>
+<p style="margin-top:12px"><b>NGINX: give WordPress its new address</b>, which it keeps in the database:</p>
+<div class="cmd"><code>docker exec wordpress wp option update home https://dpaes-so.42.fr:8443 --allow-root</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress wp option update siteurl https://dpaes-so.42.fr:8443 --allow-root</code><button type="button">Copy</button></div>
+<p class="col" style="margin-top:12px">Why NGINX also works: <code>fastcgi_param HTTP_HOST $http_host;</code> passes the port to WordPress. Without it, links would point to the old port, or the pages would redirect in a loop.</p>
+<p class="step">Read 2 · When it breaks</p>
+<p class="col">Your first tool is always <code>docker logs &lt;name&gt;</code>, then <code>docker compose -f srcs/docker-compose.yml ps</code>.</p>
+<div class="scroll"><table><thead><tr><th>You see</th><th>Likely cause</th><th>Fix</th></tr></thead><tbody>
+<tr><td><code>make</code>: "wordpress is unhealthy"; log says "Could not connect to MariaDB"</td><td>Old data in <code>/home/…/data</code> with different passwords, or a port mismatch</td><td><code>make fclean</code> then <code>make</code>, or check the port edits</td></tr>
+<tr><td>Log: "Extracting a zip file requires ZipArchive"</td><td><code>php8.2-zip</code> missing</td><td>It's in your Dockerfile; rebuild with <code>make</code></td></tr>
+<tr><td>Browser: 502 Bad Gateway</td><td>nginx can't reach PHP-FPM: wordpress is down, or <code>fastcgi_pass</code> and <code>listen</code> ports differ</td><td><code>docker logs wordpress</code>; make the two ports match</td></tr>
+<tr><td>"Error establishing a database connection"</td><td>WordPress can't reach MariaDB: host, port or password</td><td><code>docker logs mariadb</code>; check <code>DB_HOST</code> in wp-config.php</td></tr>
+<tr><td><code>mkdir: Permission denied</code> in /home</td><td>Running as the wrong user, so <code>$USER</code> isn't <code>dpaes-so</code></td><td><code>su - dpaes-so</code> and run there</td></tr>
+<tr><td>"permission denied … docker.sock"</td><td>Your user isn't in the docker group</td><td><code>sudo usermod -aG docker $USER</code>, then log in again</td></tr>
+<tr><td>"port is already allocated" for 443</td><td>Another program uses 443</td><td><code>sudo ss -tlnp | grep 443</code> and stop it</td></tr>
+<tr><td>Browser can't find dpaes-so.42.fr</td><td><code>/etc/hosts</code> line missing</td><td>Add <code>127.0.0.1 dpaes-so.42.fr</code></td></tr>
+<tr><td>A container keeps restarting</td><td>Its script fails at start</td><td><code>docker logs &lt;name&gt;</code> shows the last error</td></tr>
+</tbody></table></div>
+<p class="step">Do on your VM</p>
+<p class="why">Change each of the three ports and change it back. Then crash MariaDB and watch it come back:</p>
+<div class="cmd"><code>sudo kill -9 $(docker inspect -f '{{.State.Pid}}' mariadb)</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker inspect -f '{{.RestartCount}}' mariadb</code><button type="button">Copy</button></div>
+<p class="why">Then the real reboot test: edit a page, <code>sudo reboot</code>, <code>make</code>, check the page.</p>
+<p class="step">Check yourself</p>
+<details><summary>The evaluator says "move PHP-FPM to 9001". What do you edit?</summary><div class="a"><code>listen</code> in <code>www.conf</code>, <code>fastcgi_pass</code> in <code>nginx.conf</code>, <code>EXPOSE</code> in the wordpress Dockerfile, then <code>make</code>.</div></details>
+<details><summary>Why does a MariaDB port change need the extra <code>wp config set</code> command?</summary><div class="a"><code>wp-config.php</code> was written once, at install, with the old port, and it's stored in the volume. The script only creates it if it's missing, so you update it yourself.</div></details>
+<details><summary>Why do you run two <code>wp option</code> commands after moving nginx?</summary><div class="a">WordPress stores its address (<code>home</code> and <code>siteurl</code>) in the database and builds every link from it. It must include the new port.</div></details>
+<details><summary>The site shows 502. Where do you look first?</summary><div class="a"><code>docker logs wordpress</code> and <code>docker compose ps</code>: nginx can't reach PHP-FPM, so either wordpress is down or the ports don't match.</div></details>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="8"> Day 9 done</label><a href="#day-10">Next: Day 10 →</a></div>
+</div></div></section>
+
+<!-- ============================== DAY 10 ============================== -->
+<section class="chapter" id="day-10">
+<div class="band dayhead"><div class="wrap"><span class="num">Day 10 of 10</span><h2>Questions and a mock defense</h2>
+<p class="goal">Answer everything out loud, then get evaluated by a friend with the sheet.</p><p class="time">About 2 hours</p></div></div>
+<div class="band"><div class="wrap">
+<p class="step">Read · 27 questions</p>
+<p class="col">Say your answer out loud, then open it to check. The first group is what the sheet asks you to explain.</p>
+<p class="qgroup">The sheet's explanations</p>
+<details><summary>1. How do Docker and Docker Compose work?</summary><div class="a">Docker builds images from Dockerfiles and runs them as isolated containers on the VM's kernel. Compose reads one YAML file that describes several containers with their network, volumes and secrets, then builds and starts them together in the right order with one command.</div></details>
+<details><summary>2. What's the difference between an image used with Compose and without it?</summary><div class="a">The image itself is the same. Without Compose you build it with <code>docker build</code> and start it with <code>docker run</code>, typing every option (network, volumes, environment, ports) yourself for each container. With Compose those options are written once in <code>docker-compose.yml</code>, and Compose builds, names and starts everything consistently.</div></details>
+<details><summary>3. What's the benefit of Docker compared to VMs?</summary><div class="a">Containers share the VM's kernel, so they're light (megabytes, not gigabytes) and start in seconds. Each service is isolated, and an image runs the same everywhere. A VM gives stronger isolation but costs much more. In Inception you get both: the VM is the host, and Docker isolates the services inside it.</div></details>
+<details><summary>4. Why this folder structure?</summary><div class="a">Everything that configures the application is in <code>srcs/</code>, with one folder per service in <code>requirements/</code>: its Dockerfile, its <code>conf/</code> files and its <code>tools/</code> scripts. Each service is self-contained and easy to find. The Makefile at the root is the single entry point, and <code>secrets/</code> sits apart from the code and out of git.</div></details>
+<details><summary>5. What is a Docker network, and why not <code>network: host</code>?</summary><div class="a">A private virtual network where containers reach each other by name. Only published ports are reachable from outside. With <code>network: host</code>, containers would use the VM's network directly: no isolation, and every port they open would be open on the VM. It's forbidden, and so is <code>links:</code>, the old way of connecting containers.</div></details>
+<details><summary>6. Named volume or bind mount: what's the difference, and what do you use?</summary><div class="a">A bind mount maps a host folder straight into a container, and Docker doesn't manage it. A named volume is managed by Docker, with a name you can list and inspect. I use named volumes, as the subject requires, configured with <code>driver_opts</code> so their data is stored in <code>/home/dpaes-so/data</code>.</div></details>
+<details><summary>7. Secrets or environment variables?</summary><div class="a">Environment variables show up in <code>docker inspect</code>, are passed to every child process and can leak into logs. Secrets are read-only files in <code>/run/secrets/</code>, given only to the services that need them. So settings go in <code>.env</code> and passwords go in secrets.</div></details>
+<p class="qgroup">Containers and processes</p>
+<details><summary>8. What is PID 1, and why do your scripts end with <code>exec</code>?</summary><div class="a">PID 1 is the container's main process: it receives the stop signal, and when it exits the container stops. <code>exec</code> replaces the script with the real program, so the service itself becomes PID 1. Docker can then stop it cleanly and see when it crashes.</div></details>
+<details><summary>9. Why not <code>tail -f</code>, <code>sleep infinity</code> or <code>while true</code>?</summary><div class="a">They keep the container alive artificially: PID 1 becomes a useless command while the real service may be dead or in the background. Docker can't see crashes, and signals don't reach the service. The sheet ends the evaluation if it finds them.</div></details>
+<details><summary>10. What do <code>daemon off;</code> and <code>-F</code> do?</summary><div class="a">They keep nginx and PHP-FPM in the foreground. If they went to the background like normal daemons, PID 1 would end and the container would stop.</div></details>
+<details><summary>11. Why <code>debian:bookworm</code>?</summary><div class="a">The subject wants the penultimate stable Alpine or Debian. The current stable Debian is 13 (trixie), so the one before it is 12, bookworm.</div></details>
+<details><summary>12. What happens if a container crashes?</summary><div class="a"><code>restart: on-failure</code> starts it again, because it exited with an error. If you stop it yourself (<code>docker stop</code>) it stays stopped until you run <code>make</code>.</div></details>
+<details><summary>13. What do the healthchecks and <code>depends_on</code> do?</summary><div class="a">Docker regularly checks that MariaDB answers a ping, and that WordPress's PID 1 is the PHP-FPM master. <code>depends_on: condition: service_healthy</code> makes WordPress wait for a healthy MariaDB, and nginx wait for a healthy WordPress.</div></details>
+<p class="qgroup">NGINX and TLS</p>
+<details><summary>14. Why is nginx the only entry point, on 443 only?</summary><div class="a">It's the subject's rule, and it's safer: only one port is published (<code>"443:443"</code>), and it's encrypted. PHP-FPM (9000) and MariaDB (3306) are reachable only inside the Docker network.</div></details>
+<details><summary>15. What is TLS, and why only 1.2 and 1.3?</summary><div class="a">TLS encrypts the connection, and the certificate identifies the server. 1.0 and 1.1 are old and have known weaknesses. <code>ssl_protocols TLSv1.2 TLSv1.3;</code> allows only the safe versions.</div></details>
+<details><summary>16. Why does the browser show a warning?</summary><div class="a">The certificate is self-signed: <code>openssl req -x509</code> made it, so no authority the browser trusts signed it. The connection is still encrypted. The sheet says the warning is acceptable.</div></details>
+<details><summary>17. How does nginx run PHP?</summary><div class="a">It doesn't. It sends PHP requests over FastCGI to PHP-FPM in the wordpress container (<code>fastcgi_pass wordpress:9000</code>) and returns the answer. It serves static files itself from the shared volume.</div></details>
+<p class="qgroup">WordPress and MariaDB</p>
+<details><summary>18. How is WordPress installed without the installation page?</summary><div class="a">On the first start the script uses WP-CLI: <code>wp core download</code>, <code>wp config create</code>, <code>wp core install</code> (site address, title, admin) and <code>wp user create</code> (the second user).</div></details>
+<details><summary>19. How does WordPress find the database?</summary><div class="a"><code>wp-config.php</code> has the host <code>mariadb:3306</code>, the database name, the user and the password. On the <code>inception</code> network, the name <code>mariadb</code> resolves to the MariaDB container.</div></details>
+<details><summary>20. Why <code>bind-address = 0.0.0.0</code> and <code>'wp_user'@'%'</code>?</summary><div class="a">By default MariaDB only accepts connections from inside its own container. WordPress connects from another container, over the network, so the server must listen on all interfaces and the user must be allowed from any host.</div></details>
+<details><summary>21. What does <code>--bootstrap</code> do, and why <code>--skip-test-db</code>?</summary><div class="a"><code>--bootstrap</code> runs SQL commands with no server started: it reads them, runs them and exits, so nothing is left in the background. <code>--skip-test-db</code> stops MariaDB from creating a <code>test</code> database and anonymous users. An anonymous user would block <code>-u wp_user</code> logins from inside the container.</div></details>
+<details><summary>22. Why can't the admin's name contain "admin"?</summary><div class="a">It's the subject's rule. "admin" is the first name attackers try, so avoiding it is basic security. Mine is <code>dpaes-so</code>.</div></details>
+<details><summary>23. Why the <code>chown</code> at the end of the WordPress script?</summary><div class="a">WP-CLI ran as root, so the files it created belong to root. PHP-FPM runs as <code>www-data</code> and couldn't save uploads. The <code>chown</code> gives the files to <code>www-data</code>.</div></details>
+<p class="qgroup">Data and the Makefile</p>
+<details><summary>24. Where is the data, and what survives what?</summary><div class="a">In <code>/home/dpaes-so/data/mariadb</code> and <code>/home/dpaes-so/data/wordpress</code> on the VM. It survives <code>make down</code>, removing containers, images or even the volumes, and a reboot. Only <code>make fclean</code> (or <code>make re</code>) deletes it.</div></details>
+<details><summary>25. <code>docker compose down</code> vs <code>down -v</code>?</summary><div class="a"><code>down</code> removes containers and the network. <code>down -v</code> also removes the volumes. With your volumes the files on disk stay even then; <code>make fclean</code> deletes them with <code>sudo rm -rf</code>.</div></details>
+<details><summary>26. Why are the images named like the services?</summary><div class="a">The sheet requires it. <code>image: nginx</code> under the service <code>nginx</code> gives the built image that name.</div></details>
+<details><summary>27. What do you do if you change the passwords?</summary><div class="a"><code>make fclean</code> first. The old database still has the old passwords, so WordPress couldn't connect with the new ones.</div></details>
+<p class="step">Do</p>
+<p class="col">Ask a friend to evaluate you with the sheet, from a fresh clone. Write your own short comments in each script while you go: it proves to yourself you understand every line.</p>
+<p class="step">Self-test: tick only what you can do without notes</p>
+<div class="skills" id="skills">
+<label><input type="checkbox"> Draw the stack and tell the story of one request</label>
+<label><input type="checkbox"> Explain VM vs container, and image vs container</label>
+<label><input type="checkbox"> Explain every line of the 3 Dockerfiles</label>
+<label><input type="checkbox"> Explain PID 1, <code>exec</code> and the foreground flags</label>
+<label><input type="checkbox"> Explain every line of nginx.conf</label>
+<label><input type="checkbox"> Explain the <code>openssl req</code> line, and show TLS 1.2/1.3 live</label>
+<label><input type="checkbox"> Explain the WordPress script, first start vs later starts</label>
+<label><input type="checkbox"> Explain the MariaDB script, including the SQL</label>
+<label><input type="checkbox"> Explain every line of docker-compose.yml</label>
+<label><input type="checkbox"> Explain the network, volumes, secrets and healthchecks</label>
+<label><input type="checkbox"> Explain every Makefile target</label>
+<label><input type="checkbox"> Log into MariaDB as wp_user and root, and show the tables</label>
+<label><input type="checkbox"> Show the volume paths with <code>docker volume inspect</code></label>
+<label><input type="checkbox"> Comment as the user, and edit a page as admin</label>
+<label><input type="checkbox"> Do the reboot test</label>
+<label><input type="checkbox"> Change each of the 3 ports, and change it back</label>
+<label><input type="checkbox"> Find a problem with <code>docker logs</code></label>
+<label><input type="checkbox"> Answer all 27 questions out loud</label>
+<label><input type="checkbox"> Run the whole evaluation sheet from a fresh clone</label>
+<label><input type="checkbox"> Know where each topic is in README, USER_DOC and DEV_DOC</label>
+</div>
+<div class="endday"><label class="chk"><input type="checkbox" data-day="9"> Day 10 done</label><a href="#plan">Back to the plan ↑</a></div>
+</div></div></section>
+
+<!-- ============================== COMMANDS ============================== -->
+<section class="band chapter" id="commands"><div class="wrap">
+<h2>Commands</h2>
+<p class="col">For any day. Run them from the repository folder as <code>dpaes-so</code>.</p>
+<div class="two">
+<div>
+<h3>Run the project</h3>
+<div class="cmd"><code>make</code><button type="button">Copy</button></div>
+<div class="cmd"><code>make down</code><button type="button">Copy</button></div>
+<div class="cmd"><code>make fclean &amp;&amp; make</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker compose -f srcs/docker-compose.yml ps</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker compose -f srcs/docker-compose.yml logs -f</code><button type="button">Copy</button></div>
+<h3 style="margin-top:18px">Look inside</h3>
+<div class="cmd"><code>docker logs wordpress</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec -it wordpress sh</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec nginx cat /etc/nginx/sites-available/default</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec wordpress ls /run/secrets</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker inspect -f '{{.State.Health.Status}}' wordpress</code><button type="button">Copy</button></div>
+</div>
+<div>
+<h3>Database</h3>
+<div class="cmd"><code>docker exec -it mariadb mariadb -u wp_user -p</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker exec -it mariadb mariadb -u root -p</code><button type="button">Copy</button></div>
+<div class="cmd"><code>SELECT user, host FROM mysql.user;</code><button type="button">Copy</button></div>
+<h3 style="margin-top:18px">Network, volumes, images</h3>
+<div class="cmd"><code>docker network inspect inception_inception</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker volume inspect inception_mariadb_data</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker images</code><button type="button">Copy</button></div>
+<h3 style="margin-top:18px">Crash test (watch it come back)</h3>
+<div class="cmd"><code>sudo kill -9 $(docker inspect -f '{{.State.Pid}}' mariadb)</code><button type="button">Copy</button></div>
+<div class="cmd"><code>docker inspect -f '{{.RestartCount}}' mariadb</code><button type="button">Copy</button></div>
+</div>
+</div>
+</div></section>
+
+<footer><div class="wrap">Code shown from the repository branch <code>fix/mac-run-and-secrets</code>. Ticks are saved only in this browser.</div></footer>
+
+<script>
+{
+  const KEY = "inception-guide-v1";
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (e) { saved = {}; }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {} };
+  const dayBoxes = [...document.querySelectorAll(".endday input[data-day]")].sort((a, b) => a.dataset.day - b.dataset.day);
+  const skillBoxes = [...document.querySelectorAll("#skills input")];
+  const prog = document.getElementById("prog");
+  const bar = document.getElementById("progbar");
+  const update = () => {
+    const n = dayBoxes.filter(b => b.checked).length;
+    prog.textContent = n + " of 10 days done";
+    bar.style.width = (n * 10) + "%";
+    dayBoxes.forEach((b, i) => {
+      b.closest(".endday").classList.toggle("done", b.checked);
+      const st = document.querySelector('[data-st="' + (i + 1) + '"]');
+      if (st) st.textContent = b.checked ? "done ✓" : "";
+      const nav = document.querySelector('nav a[data-n="' + (i + 1) + '"]');
+      if (nav) nav.classList.toggle("done", b.checked);
+    });
+  };
+  dayBoxes.forEach((b, i) => {
+    b.checked = !!(saved.days && saved.days[i]);
+    b.addEventListener("change", () => { saved.days = dayBoxes.map(x => x.checked); save(); update(); });
+  });
+  skillBoxes.forEach((b, i) => {
+    b.checked = !!(saved.skills && saved.skills[i]);
+    b.addEventListener("change", () => { saved.skills = skillBoxes.map(x => x.checked); save(); });
+  });
+  update();
+  document.querySelectorAll(".cmd button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const text = btn.parentElement.querySelector("code").textContent;
+      const done = (msg) => { btn.textContent = msg; setTimeout(() => { btn.textContent = "Copy"; }, 1400); };
+      try { navigator.clipboard.writeText(text).then(() => done("Copied"), () => done("Select it")); }
+      catch (e) { done("Select it"); }
+    });
+  });
+}
+</script>
+</body>
+</html>
